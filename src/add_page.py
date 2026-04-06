@@ -19,8 +19,9 @@ def add_page_to_pdf(
     for page_num in range(len(pdf1_reader.pages)):
         if page_num == new_page_index:
             page = pdf2_reader.pages[adding_page_index]
-        else:
-            page = pdf1_reader.pages[page_num]
+            pdf_writer.add_page(page)
+
+        page = pdf1_reader.pages[page_num]
         pdf_writer.add_page(page)
     
     # if a page needs to be added to the end (which means previous for loop didn't enter if clause)
