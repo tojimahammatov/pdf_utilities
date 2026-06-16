@@ -1,32 +1,40 @@
-import sys
+import argparse
 import pypdf as pdf
 
 
 def merge_files(
-    input_file1: str,
-    input_file2: str,
+    first_file: str,
+    second_file: str,
 ):
     # create a new PdfWriter object which represents a blank PDF document
     pdf_writer = pdf.PdfWriter()
 
     # loop through files to be merged
-    for file in [input_file1, input_file2]:
+    for file in [first_file, second_file]:
         pdf_writer.append(file)
 
     # save merged pdf into the a new pdf file
-    output_file = input_file1.replace('.pdf', '_merged.pdf')
+    output_file = first_file.replace('.pdf', '') + '_and_' + second_file.replace('.pdf', '')
+    output_file = output_file + '_merged.pdf'
     with open(output_file, 'wb') as fp:
         pdf_writer.write(fp)
 
 
-if __name__ == '__main__':
-    assert len(sys.argv) == 3, \
-        'Provide two input files to be merged.'
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('first_file', type=str, help='The first pdf file to merge')
+    parser.add_argument('second_file', type=str, help='The second pdf file to merge')
 
-    input_file1 = sys.argv[1]
-    input_file2 = sys.argv[2]
+    args = parser.parse_args()
+    return args
+
+
+if __name__ == '__main__':
+    args = parse_args()
+    first_file: str = args.first_file
+    second_file: str = args.second_file
 
     merge_files(
-        input_file1=input_file1,
-        input_file2=input_file2,
+        first_file=first_file,
+        second_file=second_file,
     )

@@ -1,45 +1,54 @@
-import sys
+import argparse
 import pypdf as pdf
 
 
 def extract_pages(
-    input_file: str,
-    start_page: int,
-    end_page: int,
+    pdf_file: str,
+    start_page_index: int,
+    end_page_index: int,
 ):
     # create reader for input pdf file
-    pdf_reader = pdf.PdfReader(input_file)
+    pdf_reader = pdf.PdfReader(pdf_file)
 
-    # create output pdf
+    # create blank pdf for output
     pdf_writer = pdf.PdfWriter()
 
     # page count starts from 0 index
-    start_page = 0 if start_page < 0 else start_page - 1
-    
-    if end_page > len(pdf_reader.pages):
-        end_page = len(pdf_reader.pages)
-    
-    # Since range is used to iterate, end_page doesn't need to be decremented by one.
-    # Because range doesn't include end index in iteration.
-    for i in range(start_page, end_page, 1):
+    start_page_index = 0 if start_page_index < 0 else start_page_index
+    end_page_index = 0 if end_page_index < 0 else end_page_index
+
+    if end_page_index > len(pdf_reader.pages):
+        end_page_index = len(pdf_reader.pages)
+
+    # Iterate over pages between start and end page indices
+    # And add them into blank pdf file
+    for i in range(start_page_index, end_page_index + 1, 1):
         pdf_writer.add_page(pdf_reader.pages[i])
 
     # save output pdf into file
-    output_file = input_file.replace('.pdf', f'_{start_page+1}-{end_page}_pages.pdf')
+    output_file = pdf_file.replace('.pdf', f'_{start_page_index + 1}-{end_page_index + 1}_pages.pdf')
     with open(output_file, 'wb') as fp:
         pdf_writer.write(fp)
 
 
-if __name__ == '__main__':
-    assert len(sys.argv) == 4, \
-        'Provide input file, start and end pages number in natural count.'
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('pdf_file', type=str, help='A pdf file to crop a page')
+    parser.add_argument('start_page_index', type=int, help='A starting page index to extract pages. Inclusive and starts from 0')
+    parser.add_argument('end_page_index', type=int, help='A ending page index to extract pages. Inclusive and starts from 0')
 
-    input_file = sys.argv[1]
-    start_page = int(sys.argv[2])
-    end_page = int(sys.argv[3])
+    args = parser.parse_args()
+    return args
+
+
+if __name__ == '__main__':
+    args = parse_args()
+    pdf_file: str = args.pdf_file
+    start_page_index: int = args.start_page_index
+    end_page_index: int = args.end_page_index
 
     extract_pages(
-        input_file=input_file,
-        start_page=start_page,
-        end_page=end_page,
+        pdf_file=pdf_file,
+        start_page_index=start_page_index,
+        end_page_index=end_page_index,
     )
