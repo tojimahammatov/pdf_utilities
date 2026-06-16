@@ -40,8 +40,8 @@ if __name__ == '__main__':
 
     input_file1 = sys.argv[1]
     input_file2 = sys.argv[2]
-    new_page_index = int(sys.argv[3])
-    adding_page_index = int(sys.argv[4])
+    new_page_index = int(sys.argv[3]) - 1
+    adding_page_index = int(sys.argv[4]) - 1
 
     add_page_to_pdf(
         input_file1=input_file1,
