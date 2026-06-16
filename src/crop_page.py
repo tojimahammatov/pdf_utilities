@@ -1,4 +1,4 @@
-import sys
+import argparse
 import pypdf as pdf
 
 from typing import List
@@ -6,18 +6,18 @@ from pypdf.generic import RectangleObject
 
 
 def crop_page(
-    input_file: str,
-    page_number: int,
+    pdf_file: str,
+    page_index: int,
     crop_bbox: List[float],
 ):
     # read pdf file
-    pdf_reader = pdf.PdfReader(input_file)
+    pdf_reader = pdf.PdfReader(pdf_file)
 
-    # create a writer for black pdf
+    # create a writer for blank pdf
     pdf_writer = pdf.PdfWriter()
 
-    # get page by (page index - 1)
-    page = pdf_reader.pages[page_number - 1]
+    # get necessary page by page_index
+    page = pdf_reader.pages[page_index]
     width = page.mediabox.width
     height = page.mediabox.height
 
@@ -29,25 +29,36 @@ def crop_page(
     for page in pdf_reader.pages:
         pdf_writer.add_page(page)
 
-    output_file = input_file.replace('.pdf', '_cropped.pdf')
+    output_file = pdf_file.replace('.pdf', '_cropped.pdf')
     with open(output_file, "wb") as fp:
         pdf_writer.write(fp)
 
 
-if __name__ == '__main__':
-    assert len(sys.argv) == 4, \
-        'Provide an input file, page number to be cropped, and fractions for cropping area.'
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('pdf_file', type=str, help='A pdf file to crop a page')
+    parser.add_argument('page_index', type=int, help='An index for a page to crop its bounding boxes. Starts from 0')
+    parser.add_argument('crop_bbox', type=str, help='A bounding box to define cropping area of page. Separated with comma. ' \
+                                                        'Order is [Top_fraction, left_fraction, bottom_fraction, right_fraction].' \
+                                                        'Example: 0.75,0.0,0.0,0.8' \
+                                                        'This croppes 25% from top and 20% from right side of a page.')
 
-    input_file = sys.argv[1]
-    page_number = int(sys.argv[2])
-    crop_bbox = sys.argv[3]
+    args = parser.parse_args()
+    return args
+
+
+if __name__ == '__main__':
+    args = parse_args()
+    pdf_file: str = args.pdf_file
+    page_index: int = args.page_index
+    crop_bbox = args.crop_bbox
     crop_bbox = crop_bbox.split(',')
     crop_bbox = [float(p) for p in crop_bbox]
 
     # crop bbox is assumed to be [top_fraction, left_fraction, bottom_fraction, right_fraction] for cropping sizes; 
     # e.g: [0.75, 0.0, 0.0, 0.8] => crops 25% from top, 20% from right side of a page.
     crop_page(
-        input_file=input_file,
-        page_number=page_number,
+        pdf_file=pdf_file,
+        page_index=page_index,
         crop_bbox=crop_bbox,
     )
